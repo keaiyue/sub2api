@@ -234,6 +234,10 @@ func (r *apiKeyRepository) GetByKeyForAuth(ctx context.Context, key string) (*se
 				group.FieldProfitSafetyBuffer,
 				// OpenAI 选号从 ctx 分组读取隐私门，漏选会放行未设置隐私的账号。
 				group.FieldRequirePrivacySet,
+				// 分组级提示词注入：网关转发热路径直接从 ctx 分组读取，漏选会静默失效。
+				group.FieldPromptInjectionEnabled,
+				group.FieldPromptInjectionMode,
+				group.FieldPromptInjectionContent,
 			)
 		}).
 		Only(ctx)
@@ -1048,6 +1052,9 @@ func groupEntityToService(g *dbent.Group) *service.Group {
 		ProfitControlEnabled:            g.ProfitControlEnabled,
 		ProfitMinMargin:                 g.ProfitMinMargin,
 		ProfitSafetyBuffer:              g.ProfitSafetyBuffer,
+		PromptInjectionEnabled:          g.PromptInjectionEnabled,
+		PromptInjectionMode:             g.PromptInjectionMode,
+		PromptInjectionContent:          g.PromptInjectionContent,
 		CreatedAt:                       g.CreatedAt,
 		UpdatedAt:                       g.UpdatedAt,
 	}

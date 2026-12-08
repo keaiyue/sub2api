@@ -48,7 +48,7 @@ func TestGroupHandlerSimpleModeSanitizesCommercialFields(t *testing.T) {
 	svc := newStubAdminService()
 	r := newSimpleModeGroupRouter(svc)
 
-	create := `{"name":"simple","description":"basic grouping","platform":"anthropic","rate_multiplier":7,"is_exclusive":true,"subscription_type":"subscription","daily_limit_usd":10,"long_context_pricing_enabled":true,"model_pricing":[{"model":"claude","input_price":1}],"allow_image_generation":true,"allow_batch_image_generation":true,"video_price_720p":2,"web_search_price_per_call":3,"audio_realtime_price_per_min":4,"rpm_limit":99}`
+	create := `{"name":"simple","description":"basic grouping","platform":"anthropic","prompt_injection_enabled":true,"prompt_injection_mode":"system_append","prompt_injection_content":"be concise","rate_multiplier":7,"is_exclusive":true,"subscription_type":"subscription","daily_limit_usd":10,"long_context_pricing_enabled":true,"model_pricing":[{"model":"claude","input_price":1}],"allow_image_generation":true,"allow_batch_image_generation":true,"video_price_720p":2,"web_search_price_per_call":3,"audio_realtime_price_per_min":4,"rpm_limit":99}`
 	req := httptest.NewRequest(http.MethodPost, "/groups", bytes.NewBufferString(create))
 	req.Header.Set("Content-Type", "application/json")
 	res := httptest.NewRecorder()
@@ -57,6 +57,9 @@ func TestGroupHandlerSimpleModeSanitizesCommercialFields(t *testing.T) {
 	require.Len(t, svc.createdGroups, 1)
 	created := svc.createdGroups[0]
 	require.Equal(t, "basic grouping", created.Description)
+	require.True(t, created.PromptInjectionEnabled)
+	require.Equal(t, service.PromptInjectionModeSystemAppend, created.PromptInjectionMode)
+	require.Equal(t, "be concise", created.PromptInjectionContent)
 	require.Equal(t, 1.0, created.RateMultiplier)
 	require.False(t, created.IsExclusive)
 	require.Equal(t, service.SubscriptionTypeStandard, created.SubscriptionType)
@@ -70,7 +73,7 @@ func TestGroupHandlerSimpleModeSanitizesCommercialFields(t *testing.T) {
 	require.Nil(t, created.AudioRealtimePricePerMin)
 	require.Zero(t, created.RPMLimit)
 
-	update := `{"name":"renamed","description":"still basic","rate_multiplier":9,"is_exclusive":true,"subscription_type":"subscription","daily_limit_usd":12,"long_context_pricing_enabled":true,"model_pricing":[{"model":"claude","input_price":1}],"allow_image_generation":true,"allow_batch_image_generation":true,"video_price_720p":2,"web_search_price_per_call":3,"audio_realtime_price_per_min":4,"status":"inactive","rpm_limit":123}`
+	update := `{"name":"renamed","description":"still basic","prompt_injection_enabled":false,"prompt_injection_mode":"user_append","prompt_injection_content":"draft","rate_multiplier":9,"is_exclusive":true,"subscription_type":"subscription","daily_limit_usd":12,"long_context_pricing_enabled":true,"model_pricing":[{"model":"claude","input_price":1}],"allow_image_generation":true,"allow_batch_image_generation":true,"video_price_720p":2,"web_search_price_per_call":3,"audio_realtime_price_per_min":4,"status":"inactive","rpm_limit":123}`
 	req = httptest.NewRequest(http.MethodPut, "/groups/2", bytes.NewBufferString(update))
 	req.Header.Set("Content-Type", "application/json")
 	res = httptest.NewRecorder()
@@ -80,6 +83,12 @@ func TestGroupHandlerSimpleModeSanitizesCommercialFields(t *testing.T) {
 	updated := svc.updatedGroups[0]
 	require.NotNil(t, updated.Description)
 	require.Equal(t, "still basic", *updated.Description)
+	require.NotNil(t, updated.PromptInjectionEnabled)
+	require.False(t, *updated.PromptInjectionEnabled)
+	require.NotNil(t, updated.PromptInjectionMode)
+	require.Equal(t, service.PromptInjectionModeUserAppend, *updated.PromptInjectionMode)
+	require.NotNil(t, updated.PromptInjectionContent)
+	require.Equal(t, "draft", *updated.PromptInjectionContent)
 	require.Nil(t, updated.RateMultiplier)
 	require.Nil(t, updated.IsExclusive)
 	require.Empty(t, updated.SubscriptionType)
@@ -175,6 +184,7 @@ func TestGroupHandlerSimpleModeResponseUsesFieldAllowlist(t *testing.T) {
 	require.ElementsMatch(t, []string{
 		"id", "name", "description", "platform", "status", "account_count",
 		"active_account_count", "rate_limited_account_count", "sort_order", "created_at", "updated_at",
+		"prompt_injection_enabled", "prompt_injection_mode", "prompt_injection_content",
 	}, mapKeys(item))
 	for _, forbidden := range []string{
 		"rate_multiplier", "rpm_limit", "long_context_pricing_enabled", "model_pricing",

@@ -154,6 +154,12 @@ const (
 	FieldProfitMinMargin = "profit_min_margin"
 	// FieldProfitSafetyBuffer holds the string denoting the profit_safety_buffer field in the database.
 	FieldProfitSafetyBuffer = "profit_safety_buffer"
+	// FieldPromptInjectionEnabled holds the string denoting the prompt_injection_enabled field in the database.
+	FieldPromptInjectionEnabled = "prompt_injection_enabled"
+	// FieldPromptInjectionMode holds the string denoting the prompt_injection_mode field in the database.
+	FieldPromptInjectionMode = "prompt_injection_mode"
+	// FieldPromptInjectionContent holds the string denoting the prompt_injection_content field in the database.
+	FieldPromptInjectionContent = "prompt_injection_content"
 	// EdgeAPIKeys holds the string denoting the api_keys edge name in mutations.
 	EdgeAPIKeys = "api_keys"
 	// EdgeRedeemCodes holds the string denoting the redeem_codes edge name in mutations.
@@ -298,6 +304,9 @@ var Columns = []string{
 	FieldProfitControlEnabled,
 	FieldProfitMinMargin,
 	FieldProfitSafetyBuffer,
+	FieldPromptInjectionEnabled,
+	FieldPromptInjectionMode,
+	FieldPromptInjectionContent,
 }
 
 var (
@@ -449,6 +458,14 @@ var (
 	DefaultProfitMinMargin float64
 	// DefaultProfitSafetyBuffer holds the default value on creation for the "profit_safety_buffer" field.
 	DefaultProfitSafetyBuffer float64
+	// DefaultPromptInjectionEnabled holds the default value on creation for the "prompt_injection_enabled" field.
+	DefaultPromptInjectionEnabled bool
+	// DefaultPromptInjectionMode holds the default value on creation for the "prompt_injection_mode" field.
+	DefaultPromptInjectionMode string
+	// PromptInjectionModeValidator is a validator for the "prompt_injection_mode" field. It is called by the builders before save.
+	PromptInjectionModeValidator func(string) error
+	// DefaultPromptInjectionContent holds the default value on creation for the "prompt_injection_content" field.
+	DefaultPromptInjectionContent string
 )
 
 // OrderOption defines the ordering options for the Group queries.
@@ -757,6 +774,21 @@ func ByProfitMinMargin(opts ...sql.OrderTermOption) OrderOption {
 // ByProfitSafetyBuffer orders the results by the profit_safety_buffer field.
 func ByProfitSafetyBuffer(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProfitSafetyBuffer, opts...).ToFunc()
+}
+
+// ByPromptInjectionEnabled orders the results by the prompt_injection_enabled field.
+func ByPromptInjectionEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPromptInjectionEnabled, opts...).ToFunc()
+}
+
+// ByPromptInjectionMode orders the results by the prompt_injection_mode field.
+func ByPromptInjectionMode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPromptInjectionMode, opts...).ToFunc()
+}
+
+// ByPromptInjectionContent orders the results by the prompt_injection_content field.
+func ByPromptInjectionContent(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPromptInjectionContent, opts...).ToFunc()
 }
 
 // ByAPIKeysCount orders the results by api_keys count.

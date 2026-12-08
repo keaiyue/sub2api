@@ -60,6 +60,12 @@ func TestMigrationsRunner_IsIdempotent_AndSchemaIsUpToDate(t *testing.T) {
 	requireColumn(t, tx, "groups", "force_openai_fast", "boolean", 0, false)
 	requireColumn(t, tx, "groups", "force_openai_ultrafast", "boolean", 0, false)
 	requireColumn(t, tx, "groups", "free_openai_fast", "boolean", 0, false)
+	requireColumn(t, tx, "groups", "prompt_injection_enabled", "boolean", 0, false)
+	requireColumnDefaultContains(t, tx, "groups", "prompt_injection_enabled", "false")
+	requireColumn(t, tx, "groups", "prompt_injection_mode", "character varying", 32, false)
+	requireColumnDefaultContains(t, tx, "groups", "prompt_injection_mode", "system_prepend")
+	requireColumn(t, tx, "groups", "prompt_injection_content", "text", 0, false)
+	requireColumnDefaultContains(t, tx, "groups", "prompt_injection_content", "''")
 
 	// api_keys: key length should be 128
 	requireColumn(t, tx, "api_keys", "key", "character varying", 128, false)

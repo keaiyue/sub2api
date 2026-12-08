@@ -22180,6 +22180,9 @@ type GroupMutation struct {
 	addprofit_min_margin                    *float64
 	profit_safety_buffer                    *float64
 	addprofit_safety_buffer                 *float64
+	prompt_injection_enabled                *bool
+	prompt_injection_mode                   *string
+	prompt_injection_content                *string
 	clearedFields                           map[string]struct{}
 	api_keys                                map[int64]struct{}
 	removedapi_keys                         map[int64]struct{}
@@ -25674,6 +25677,114 @@ func (m *GroupMutation) ResetProfitSafetyBuffer() {
 	m.addprofit_safety_buffer = nil
 }
 
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (m *GroupMutation) SetPromptInjectionEnabled(b bool) {
+	m.prompt_injection_enabled = &b
+}
+
+// PromptInjectionEnabled returns the value of the "prompt_injection_enabled" field in the mutation.
+func (m *GroupMutation) PromptInjectionEnabled() (r bool, exists bool) {
+	v := m.prompt_injection_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPromptInjectionEnabled returns the old "prompt_injection_enabled" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldPromptInjectionEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPromptInjectionEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPromptInjectionEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPromptInjectionEnabled: %w", err)
+	}
+	return oldValue.PromptInjectionEnabled, nil
+}
+
+// ResetPromptInjectionEnabled resets all changes to the "prompt_injection_enabled" field.
+func (m *GroupMutation) ResetPromptInjectionEnabled() {
+	m.prompt_injection_enabled = nil
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (m *GroupMutation) SetPromptInjectionMode(s string) {
+	m.prompt_injection_mode = &s
+}
+
+// PromptInjectionMode returns the value of the "prompt_injection_mode" field in the mutation.
+func (m *GroupMutation) PromptInjectionMode() (r string, exists bool) {
+	v := m.prompt_injection_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPromptInjectionMode returns the old "prompt_injection_mode" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldPromptInjectionMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPromptInjectionMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPromptInjectionMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPromptInjectionMode: %w", err)
+	}
+	return oldValue.PromptInjectionMode, nil
+}
+
+// ResetPromptInjectionMode resets all changes to the "prompt_injection_mode" field.
+func (m *GroupMutation) ResetPromptInjectionMode() {
+	m.prompt_injection_mode = nil
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (m *GroupMutation) SetPromptInjectionContent(s string) {
+	m.prompt_injection_content = &s
+}
+
+// PromptInjectionContent returns the value of the "prompt_injection_content" field in the mutation.
+func (m *GroupMutation) PromptInjectionContent() (r string, exists bool) {
+	v := m.prompt_injection_content
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPromptInjectionContent returns the old "prompt_injection_content" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldPromptInjectionContent(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPromptInjectionContent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPromptInjectionContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPromptInjectionContent: %w", err)
+	}
+	return oldValue.PromptInjectionContent, nil
+}
+
+// ResetPromptInjectionContent resets all changes to the "prompt_injection_content" field.
+func (m *GroupMutation) ResetPromptInjectionContent() {
+	m.prompt_injection_content = nil
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by ids.
 func (m *GroupMutation) AddAPIKeyIDs(ids ...int64) {
 	if m.api_keys == nil {
@@ -26032,7 +26143,7 @@ func (m *GroupMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GroupMutation) Fields() []string {
-	fields := make([]string, 0, 69)
+	fields := make([]string, 0, 72)
 	if m.created_at != nil {
 		fields = append(fields, group.FieldCreatedAt)
 	}
@@ -26240,6 +26351,15 @@ func (m *GroupMutation) Fields() []string {
 	if m.profit_safety_buffer != nil {
 		fields = append(fields, group.FieldProfitSafetyBuffer)
 	}
+	if m.prompt_injection_enabled != nil {
+		fields = append(fields, group.FieldPromptInjectionEnabled)
+	}
+	if m.prompt_injection_mode != nil {
+		fields = append(fields, group.FieldPromptInjectionMode)
+	}
+	if m.prompt_injection_content != nil {
+		fields = append(fields, group.FieldPromptInjectionContent)
+	}
 	return fields
 }
 
@@ -26386,6 +26506,12 @@ func (m *GroupMutation) Field(name string) (ent.Value, bool) {
 		return m.ProfitMinMargin()
 	case group.FieldProfitSafetyBuffer:
 		return m.ProfitSafetyBuffer()
+	case group.FieldPromptInjectionEnabled:
+		return m.PromptInjectionEnabled()
+	case group.FieldPromptInjectionMode:
+		return m.PromptInjectionMode()
+	case group.FieldPromptInjectionContent:
+		return m.PromptInjectionContent()
 	}
 	return nil, false
 }
@@ -26533,6 +26659,12 @@ func (m *GroupMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldProfitMinMargin(ctx)
 	case group.FieldProfitSafetyBuffer:
 		return m.OldProfitSafetyBuffer(ctx)
+	case group.FieldPromptInjectionEnabled:
+		return m.OldPromptInjectionEnabled(ctx)
+	case group.FieldPromptInjectionMode:
+		return m.OldPromptInjectionMode(ctx)
+	case group.FieldPromptInjectionContent:
+		return m.OldPromptInjectionContent(ctx)
 	}
 	return nil, fmt.Errorf("unknown Group field %s", name)
 }
@@ -27024,6 +27156,27 @@ func (m *GroupMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProfitSafetyBuffer(v)
+		return nil
+	case group.FieldPromptInjectionEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPromptInjectionEnabled(v)
+		return nil
+	case group.FieldPromptInjectionMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPromptInjectionMode(v)
+		return nil
+	case group.FieldPromptInjectionContent:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPromptInjectionContent(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Group field %s", name)
@@ -27742,6 +27895,15 @@ func (m *GroupMutation) ResetField(name string) error {
 		return nil
 	case group.FieldProfitSafetyBuffer:
 		m.ResetProfitSafetyBuffer()
+		return nil
+	case group.FieldPromptInjectionEnabled:
+		m.ResetPromptInjectionEnabled()
+		return nil
+	case group.FieldPromptInjectionMode:
+		m.ResetPromptInjectionMode()
+		return nil
+	case group.FieldPromptInjectionContent:
+		m.ResetPromptInjectionContent()
 		return nil
 	}
 	return fmt.Errorf("unknown Group field %s", name)

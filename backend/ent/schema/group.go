@@ -314,6 +314,19 @@ func (Group) Fields() []ent.Field {
 			SchemaType(map[string]string{dialect.Postgres: "decimal(10,4)"}).
 			Default(0).
 			Comment("安全缓冲，小数；与 margin 相加后从下游倍率中扣除，默认 0"),
+
+		// 分组级提示词注入配置（added by migration 253）
+		field.Bool("prompt_injection_enabled").
+			Default(false).
+			Comment("是否启用分组级提示词注入"),
+		field.String("prompt_injection_mode").
+			MaxLen(32).
+			Default("system_prepend").
+			Comment("提示词注入模式：system_prepend / system_append / user_prepend / user_append"),
+		field.String("prompt_injection_content").
+			SchemaType(map[string]string{dialect.Postgres: "text"}).
+			Default("").
+			Comment("分组级注入提示词内容（最大 65536 UTF-8 字节）"),
 	}
 }
 

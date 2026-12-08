@@ -74,11 +74,19 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 	case APIProtocolAnthropic:
 		// 上游为供应商原生 Anthropic 端点：/v1/messages 零转换直通（仅模型名映射 +
 		// 少量 body 清洗），完整保留 thinking / tool_use / cache 语义。
-		return s.forwardAnthropicViaNativeAnthropicEndpoint(ctx, c, account, body, defaultMappedModel)
+		forwardBody := body
+		if injected, ok := injectGroupPromptAnthropicFromContext(c, forwardBody, 0); ok {
+			forwardBody = injected
+		}
+		return s.forwardAnthropicViaNativeAnthropicEndpoint(ctx, c, account, forwardBody, defaultMappedModel)
 	case APIProtocolChatCompletions:
 		// 固定 chat_completions 的多协议账号、规则命中 CC 的按模型分流账号，以及
 		// 不支持 Responses 的其他 APIKey 账号，均将 Messages 转为 CC。
-		return s.forwardAnthropicViaRawChatCompletions(ctx, c, account, body, defaultMappedModel)
+		forwardBody := body
+		if injected, ok := injectGroupPromptAnthropicFromContext(c, forwardBody, 0); ok {
+			forwardBody = injected
+		}
+		return s.forwardAnthropicViaRawChatCompletions(ctx, c, account, forwardBody, defaultMappedModel)
 	}
 	SetActualOpenAIUpstreamEndpoint(c, openAIResponsesUpstreamEndpoint)
 
@@ -376,6 +384,13 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 	// 转换路径（Anthropic Messages 入站 → Responses 出站）独立补齐，模型映射与服务层
 	// 改写全部完成后、构建上游请求前最后一次改写 body。
 	responsesBody = ollamaCloudClampResponsesMaxOutputTokensBody(account, upstreamModel, responsesBody)
+
+	// Inject after applyForcedCodexInstructionsTemplate, digest-chain derivation,
+	// Grok cache identity, and upstream clamps so forced templates never overwrite
+	// the group prompt and self-recursive retries using body never double-inject.
+	if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, responsesBody); ok {
+		responsesBody = injected
+	}
 
 	// 5. Get access token
 	token, _, err := s.getRequestCredential(ctx, c, account)

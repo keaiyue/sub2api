@@ -211,9 +211,21 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 		// Responses 客户端 × Anthropic 上游：转成 Anthropic 请求走原生端点。不能落到
 		// raw-CC 分支——其 URL 构造会把 anthropic base 当 CC base 用。
 		// 账号映射未命中时以去除首尾空白的请求模型兜底，计费名与上游模型名一致。
-		return s.forwardResponsesViaNativeAnthropic(ctx, c, account, body, reqModel)
+		forwardBody := body
+		if !compactPath {
+			if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, forwardBody); ok {
+				forwardBody = injected
+			}
+		}
+		return s.forwardResponsesViaNativeAnthropic(ctx, c, account, forwardBody, reqModel)
 	case APIProtocolChatCompletions:
-		return s.forwardResponsesViaRawChatCompletions(ctx, c, account, body, startTime)
+		forwardBody := body
+		if !compactPath {
+			if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, forwardBody); ok {
+				forwardBody = injected
+			}
+		}
+		return s.forwardResponsesViaRawChatCompletions(ctx, c, account, forwardBody, startTime)
 	}
 	SetActualOpenAIUpstreamEndpoint(c, openAIResponsesUpstreamEndpoint)
 	if account.IsOpenAI() && (account.IsOpenAIApiKey() || account.IsOpenAIOAuthLike()) {
@@ -808,6 +820,15 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 			}
 		}
 	}
+	// Inject after rememberOpenAIResponsesClientInstructions, defaultCodexSynthInstructions,
+	// Codex OAuth transform, and lineage session hashing; skip /responses/compact.
+	if !isCompactRequest {
+		if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, body); ok {
+			body = injected
+			requestView = newOpenAIRequestView(body)
+			reqBody = nil
+		}
+	}
 	imageBillingModel := ""
 	imageSizeTier := ""
 	imageInputSize := ""
@@ -932,6 +953,7 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 			)
 			return true
 		}
+		syncOpenAIResponsesInstructionsEcho(c, body)
 		retryBudget := s.openAIWSRetryTotalBudget()
 		retryStartedAt := time.Now()
 	wsRetryLoop:

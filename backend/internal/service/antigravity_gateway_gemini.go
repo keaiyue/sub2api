@@ -130,6 +130,9 @@ func (s *AntigravityGatewayService) ForwardGemini(ctx context.Context, c *gin.Co
 	if err != nil {
 		return nil, s.writeGoogleError(c, http.StatusBadRequest, "Invalid request body")
 	}
+	if injected, ok := injectGroupPromptGeminiFromContext(c, injectedBody, antigravityGeminiIdentityPartCount(injectedBody)); ok {
+		injectedBody = injected
+	}
 
 	// 清理 Schema
 	if cleanedBody, err := cleanGeminiRequest(injectedBody); err == nil {

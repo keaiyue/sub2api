@@ -124,10 +124,25 @@
           default-sort-order="asc"
           @sort="handleSort"
         >
-          <template #cell-name="{ value }">
-            <span class="font-medium text-gray-900 dark:text-white">{{
-              value
-            }}</span>
+          <template #cell-name="{ value, row }">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-medium text-gray-900 dark:text-white">{{
+                value
+              }}</span>
+              <span
+                v-if="row.prompt_injection_enabled"
+                data-testid="group-prompt-injection-badge"
+                :title="
+                  t('admin.groups.promptInjection.badgeTooltip', {
+                    mode: promptInjectionModeLabel(row.prompt_injection_mode),
+                  })
+                "
+                class="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"
+              >
+                <Icon name="sparkles" size="xs" />
+                {{ t("admin.groups.promptInjection.badge") }}
+              </span>
+            </div>
           </template>
 
           <template #cell-id="{ value }">
@@ -2027,6 +2042,13 @@
           </button>
         </div>
         </template>
+        <GroupPromptInjectionField
+          ref="createPromptInjectionRef"
+          id-prefix="create-group-prompt-injection"
+          v-model:enabled="createForm.prompt_injection_enabled"
+          v-model:mode="createForm.prompt_injection_mode"
+          v-model:content="createForm.prompt_injection_content"
+        />
       </form>
 
       <template #footer>
@@ -3632,6 +3654,13 @@
           </button>
         </div>
         </template>
+        <GroupPromptInjectionField
+          ref="editPromptInjectionRef"
+          id-prefix="edit-group-prompt-injection"
+          v-model:enabled="editForm.prompt_injection_enabled"
+          v-model:mode="editForm.prompt_injection_mode"
+          v-model:content="editForm.prompt_injection_content"
+        />
       </form>
 
       <template #footer>
@@ -4208,6 +4237,7 @@ import type {
   CompositeRouteMatchType,
   GroupI18n,
   GroupPlatform,
+  PromptInjectionMode,
   SubscriptionType,
 } from "@/types";
 import {
@@ -4229,6 +4259,7 @@ import PlatformIcon from "@/components/common/PlatformIcon.vue";
 import { platformLabel } from "@/utils/platformColors";
 import Icon from "@/components/icons/Icon.vue";
 import GroupI18nField from "@/components/admin/group/GroupI18nField.vue";
+import GroupPromptInjectionField from "@/components/admin/group/GroupPromptInjectionField.vue";
 import GroupRateMultipliersModal from "@/components/admin/group/GroupRateMultipliersModal.vue";
 import GroupRPMOverridesModal from "@/components/admin/group/GroupRPMOverridesModal.vue";
 import GroupCapacityBadge from "@/components/common/GroupCapacityBadge.vue";
@@ -4275,6 +4306,12 @@ import {
 } from "./groupModelAllowlist";
 import { createModelAllowlistCandidatesTracker } from "./modelAllowlistCandidates";
 import { normalizeSupportedModelScopesForPlatform } from "./groupsSupportedModelScopes";
+import {
+  DEFAULT_PROMPT_INJECTION_MODE,
+  PROMPT_INJECTION_MAX_BYTES,
+  normalizePromptInjectionMode,
+  validatePromptInjection,
+} from "./groupsPromptInjection";
 import {
   isProfitControlPlatform,
   profitPercentToDecimal,
@@ -4822,6 +4859,12 @@ type ReasoningEffortPolicyFieldsExpose = {
 };
 const createReasoningEffortPolicyRef = ref<ReasoningEffortPolicyFieldsExpose | null>(null);
 const editReasoningEffortPolicyRef = ref<ReasoningEffortPolicyFieldsExpose | null>(null);
+type GroupPromptInjectionFieldExpose = {
+  validate: () => boolean;
+  resetValidation: () => void;
+};
+const createPromptInjectionRef = ref<GroupPromptInjectionFieldExpose | null>(null);
+const editPromptInjectionRef = ref<GroupPromptInjectionFieldExpose | null>(null);
 
 // 固定账号获取 Codex Model Manifest（仅 openai 分组编辑对话框）
 type CodexManifestAccountsFieldExpose = {
@@ -4942,6 +4985,10 @@ const createForm = reactive({
   supported_model_scopes: ["claude", "gemini_text", "gemini_image"] as string[],
   // MCP XML 协议注入开关（仅 antigravity 平台）
   mcp_xml_inject: true,
+  // 分组级提示词注入配置（支持所有平台）
+  prompt_injection_enabled: false,
+  prompt_injection_mode: DEFAULT_PROMPT_INJECTION_MODE as PromptInjectionMode,
+  prompt_injection_content: "",
   // 从分组复制账号
   copy_accounts_from_group_ids: [] as number[],
   // 分组级 RPM 限制（每用户每分钟最大请求数；0 = 不限制）
@@ -5311,6 +5358,10 @@ const editForm = reactive({
   supported_model_scopes: ["claude", "gemini_text", "gemini_image"] as string[],
   // MCP XML 协议注入开关（仅 antigravity 平台）
   mcp_xml_inject: true,
+  // 分组级提示词注入配置（支持所有平台）
+  prompt_injection_enabled: false,
+  prompt_injection_mode: DEFAULT_PROMPT_INJECTION_MODE as PromptInjectionMode,
+  prompt_injection_content: "",
   // 从分组复制账号
   copy_accounts_from_group_ids: [] as number[],
   // 分组级 RPM 限制（每用户每分钟最大请求数；0 = 不限制）
@@ -5709,6 +5760,7 @@ const handleSort = (key: string, order: 'asc' | 'desc') => {
 };
 
 const openCreateModal = () => {
+  createPromptInjectionRef.value?.resetValidation();
   showCreateModal.value = true;
   loadModelAllowlistCandidates("create", 0, createForm.platform);
 };
@@ -5771,6 +5823,10 @@ const closeCreateModal = () => {
   createForm.require_privacy_set = false;
   createForm.supported_model_scopes = ["claude", "gemini_text", "gemini_image"];
   createForm.mcp_xml_inject = true;
+  createForm.prompt_injection_enabled = false;
+  createForm.prompt_injection_mode = DEFAULT_PROMPT_INJECTION_MODE;
+  createForm.prompt_injection_content = "";
+  createPromptInjectionRef.value?.resetValidation();
   createForm.copy_accounts_from_group_ids = [];
   createForm.rpm_limit = 0;
   createForm.max_reasoning_effort = "";
@@ -5823,6 +5879,40 @@ const validateProfitControlForm = (form: ProfitControlFormState): boolean => {
   return true;
 };
 
+const promptInjectionModeLabel = (mode: unknown): string => {
+  switch (normalizePromptInjectionMode(mode)) {
+    case "system_append":
+      return t("admin.groups.promptInjection.modes.system_append");
+    case "user_prepend":
+      return t("admin.groups.promptInjection.modes.user_prepend");
+    case "user_append":
+      return t("admin.groups.promptInjection.modes.user_append");
+    case "system_prepend":
+    default:
+      return t("admin.groups.promptInjection.modes.system_prepend");
+  }
+};
+
+const validatePromptInjectionForm = (
+  enabled: boolean,
+  content: string,
+  fieldRef: GroupPromptInjectionFieldExpose | null,
+): boolean => {
+  const error = validatePromptInjection(enabled, content);
+  if (!error) return true;
+  fieldRef?.validate();
+  if (error === "contentTooLong") {
+    appStore.showError(
+      t("admin.groups.promptInjection.errors.contentTooLong", {
+        max: PROMPT_INJECTION_MAX_BYTES,
+      }),
+    );
+  } else {
+    appStore.showError(t("admin.groups.promptInjection.errors.contentRequired"));
+  }
+  return false;
+};
+
 const validateGroupReasoningMultipliers = (pricing: PricingFormEntry[]): boolean => {
   for (const entry of pricing) {
     const error = validateReasoningEffortMultipliers(entry.reasoning_effort_multipliers, t);
@@ -5856,6 +5946,15 @@ const handleCreateGroup = async () => {
     createModelAllowlistSelectedCount.value === 0
   ) {
     appStore.showError(t("admin.groups.modelAllowlist.emptySelectionError"));
+    return;
+  }
+  if (
+    !validatePromptInjectionForm(
+      createForm.prompt_injection_enabled,
+      createForm.prompt_injection_content,
+      createPromptInjectionRef.value,
+    )
+  ) {
     return;
   }
   submitting.value = true;
@@ -5979,12 +6078,22 @@ const handleCreateGroup = async () => {
     requestData.peak_rate_multiplier = normalizeRateMultiplier(
       createForm.peak_rate_multiplier,
     );
+    requestData.prompt_injection_enabled = createForm.prompt_injection_enabled;
+    requestData.prompt_injection_mode = normalizePromptInjectionMode(
+      createForm.prompt_injection_mode,
+    );
+    requestData.prompt_injection_content = createForm.prompt_injection_content;
     const payload = authStore.isSimpleMode
       ? {
           name: createForm.name,
           description: createForm.description,
           i18n: createForm.i18n,
           platform: createForm.platform,
+          prompt_injection_enabled: createForm.prompt_injection_enabled,
+          prompt_injection_mode: normalizePromptInjectionMode(
+            createForm.prompt_injection_mode,
+          ),
+          prompt_injection_content: createForm.prompt_injection_content,
         }
       : requestData;
     await adminAPI.groups.create(payload);
@@ -6091,6 +6200,12 @@ const handleEdit = async (group: AdminGroup) => {
     "gemini_image",
   ];
   editForm.mcp_xml_inject = group.mcp_xml_inject ?? true;
+  editForm.prompt_injection_enabled = group.prompt_injection_enabled ?? false;
+  editForm.prompt_injection_mode = normalizePromptInjectionMode(
+    group.prompt_injection_mode,
+  );
+  editForm.prompt_injection_content = group.prompt_injection_content ?? "";
+  editPromptInjectionRef.value?.resetValidation();
   editForm.copy_accounts_from_group_ids = []; // 复制账号字段每次编辑时重置为空
   editForm.rpm_limit = group.rpm_limit ?? 0;
   editForm.max_reasoning_effort = normalizeReasoningEffortForPlatform(
@@ -6178,6 +6293,10 @@ const closeEditModal = () => {
   editCodexManifestConfig.value = createCodexManifestDefaults();
   editCodexManifestAccountNames.value = {};
   editCodexManifestRef.value?.resetValidation?.();
+  editForm.prompt_injection_enabled = false;
+  editForm.prompt_injection_mode = DEFAULT_PROMPT_INJECTION_MODE;
+  editForm.prompt_injection_content = "";
+  editPromptInjectionRef.value?.resetValidation();
 };
 
 const handleUpdateGroup = async () => {
@@ -6213,6 +6332,15 @@ const handleUpdateGroup = async () => {
   ) {
     appStore.showError(t("admin.groups.codexModelsManifest.selectAtLeastOne"));
     editCodexManifestRef.value?.validate();
+    return;
+  }
+  if (
+    !validatePromptInjectionForm(
+      editForm.prompt_injection_enabled,
+      editForm.prompt_injection_content,
+      editPromptInjectionRef.value,
+    )
+  ) {
     return;
   }
 
@@ -6346,11 +6474,21 @@ const handleUpdateGroup = async () => {
     payload.peak_rate_multiplier = normalizeRateMultiplier(
       editForm.peak_rate_multiplier,
     );
+    payload.prompt_injection_enabled = editForm.prompt_injection_enabled;
+    payload.prompt_injection_mode = normalizePromptInjectionMode(
+      editForm.prompt_injection_mode,
+    );
+    payload.prompt_injection_content = editForm.prompt_injection_content;
     const requestData = authStore.isSimpleMode
       ? {
           name: editForm.name,
           description: editForm.description,
           i18n: editForm.i18n,
+          prompt_injection_enabled: editForm.prompt_injection_enabled,
+          prompt_injection_mode: normalizePromptInjectionMode(
+            editForm.prompt_injection_mode,
+          ),
+          prompt_injection_content: editForm.prompt_injection_content,
         }
       : payload;
     await adminAPI.groups.update(editingGroup.value.id, requestData);

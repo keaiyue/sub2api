@@ -14,7 +14,7 @@ import (
 	"github.com/dgraph-io/ristretto"
 )
 
-const apiKeyAuthSnapshotVersion = 28 // v28: group force_openai_ultrafast (OpenAI gateway reads it from ctx)
+const apiKeyAuthSnapshotVersion = 29 // v29: group prompt injection fields (gateway reads them from ctx)
 
 type apiKeyAuthCacheConfig struct {
 	l1Size        int
@@ -439,6 +439,9 @@ func (s *APIKeyService) snapshotFromAPIKey(ctx context.Context, apiKey *APIKey) 
 			ProfitMinMargin:                 apiKey.Group.ProfitMinMargin,
 			ProfitSafetyBuffer:              apiKey.Group.ProfitSafetyBuffer,
 			RequirePrivacySet:               apiKey.Group.RequirePrivacySet,
+			PromptInjectionEnabled:          apiKey.Group.PromptInjectionEnabled,
+			PromptInjectionMode:             apiKey.Group.PromptInjectionMode,
+			PromptInjectionContent:          apiKey.Group.PromptInjectionContent,
 		}
 	}
 	return snapshot
@@ -545,6 +548,9 @@ func (s *APIKeyService) snapshotToAPIKey(key string, snapshot *APIKeyAuthSnapsho
 			ProfitMinMargin:                 snapshot.Group.ProfitMinMargin,
 			ProfitSafetyBuffer:              snapshot.Group.ProfitSafetyBuffer,
 			RequirePrivacySet:               snapshot.Group.RequirePrivacySet,
+			PromptInjectionEnabled:          snapshot.Group.PromptInjectionEnabled,
+			PromptInjectionMode:             snapshot.Group.PromptInjectionMode,
+			PromptInjectionContent:          snapshot.Group.PromptInjectionContent,
 		}
 	}
 	s.compileAPIKeyIPRules(apiKey)

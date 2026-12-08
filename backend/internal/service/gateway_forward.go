@@ -256,6 +256,7 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
 	}
 
 	shouldMimicClaudeCode := account.IsOAuth() && !isClaudeCode
+	mimicSystemBlockCount := 0
 
 	if shouldMimicClaudeCode {
 		// 与 Parrot 对齐：OAuth 账号无条件重写 system（即使客户端已发了 Claude Code
@@ -269,6 +270,7 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
 			if err := replaceBody(rewriteSystemForNonClaudeCodeWithPromptBlocks(body, systemRaw, systemPrompt, systemPromptBlocks)); err != nil {
 				return nil, err
 			}
+			mimicSystemBlockCount = int(gjson.GetBytes(body, "system.#").Int())
 		}
 
 		normalizeOpts := claudeOAuthNormalizeOptions{}
@@ -318,6 +320,15 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
 	// 保证真实 Claude Code 客户端注入的指纹同样被清洗。
 	if next, ok := s.normalizeClientDatelineIfEnabled(ctx, account, body); ok {
 		if err := replaceBody(next); err != nil {
+			return nil, err
+		}
+	}
+
+	// Group-level prompt injection runs after Claude OAuth mimicry and dateline
+	// normalization so hasClaudeCodePrefix cannot drop the admin prompt and
+	// leading billing/mimicry blocks stay intact.
+	if injected, ok := injectGroupPromptAnthropicFromContext(c, body, mimicSystemBlockCount); ok {
+		if err := replaceBody(injected); err != nil {
 			return nil, err
 		}
 	}

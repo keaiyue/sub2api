@@ -39,6 +39,10 @@ func (s *AntigravityGatewayService) Forward(ctx context.Context, c *gin.Context,
 	sessionID := getSessionID(c)
 	prefix := logPrefix(sessionID, account.Name)
 
+	if injected, ok := injectGroupPromptAnthropicFromContext(c, body, 0); ok {
+		body = injected
+	}
+
 	// 解析 Claude 请求
 	var claudeReq antigravity.ClaudeRequest
 	if err := json.Unmarshal(body, &claudeReq); err != nil {

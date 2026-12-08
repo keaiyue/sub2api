@@ -148,6 +148,11 @@ type APIKeyAuthGroupSnapshot struct {
 
 	// RequirePrivacySet 由 OpenAI 选号从 ctx 分组读取，与 GetByKeyForAuth 投影同步。
 	RequirePrivacySet bool `json:"require_privacy_set"`
+
+	// 分组级提示词注入配置：网关转发热路径直接从 ctx 分组读取，与 GetByKeyForAuth 投影同步。
+	PromptInjectionEnabled bool   `json:"prompt_injection_enabled"`
+	PromptInjectionMode    string `json:"prompt_injection_mode,omitempty"`
+	PromptInjectionContent string `json:"prompt_injection_content,omitempty"`
 }
 
 // APIKeyAuthCacheEntry 缓存条目，支持负缓存

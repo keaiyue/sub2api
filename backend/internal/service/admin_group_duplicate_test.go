@@ -182,6 +182,9 @@ func TestDuplicateGroupCopiesConfigurationDeeplyAndResetsRuntimeState(t *testing
 		MaxReasoningEffort:          "medium",
 		MaxReasoningEffortOverLimit: ReasoningEffortOverLimitDeny,
 		ReasoningEffortMappings:     []ReasoningEffortMapping{{From: "max", To: "xhigh"}},
+		PromptInjectionEnabled:      true,
+		PromptInjectionMode:         PromptInjectionModeSystemAppend,
+		PromptInjectionContent:      "always answer in Chinese",
 		CreatedAt:                   createdAt,
 		UpdatedAt:                   createdAt,
 		AccountCount:                12,
@@ -218,6 +221,9 @@ func TestDuplicateGroupCopiesConfigurationDeeplyAndResetsRuntimeState(t *testing
 	require.Equal(t, source.ForceOpenAIFast, duplicate.ForceOpenAIFast)
 	require.Equal(t, source.ForceOpenAIUltrafast, duplicate.ForceOpenAIUltrafast)
 	require.Equal(t, source.FreeOpenAIFast, duplicate.FreeOpenAIFast)
+	require.Equal(t, source.PromptInjectionEnabled, duplicate.PromptInjectionEnabled)
+	require.Equal(t, source.PromptInjectionMode, duplicate.PromptInjectionMode)
+	require.Equal(t, source.PromptInjectionContent, duplicate.PromptInjectionContent)
 	require.Equal(t, source.ModelAllowlist, duplicate.ModelAllowlist)
 	require.Equal(t, source.RPMLimit, duplicate.RPMLimit)
 	require.Equal(t, source.MaxReasoningEffort, duplicate.MaxReasoningEffort)

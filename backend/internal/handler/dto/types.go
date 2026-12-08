@@ -208,6 +208,11 @@ type AdminGroup struct {
 
 	// 分组排序
 	SortOrder int `json:"sort_order"`
+
+	// 分组级提示词注入配置（仅管理员可见，不得下放到 dto.Group）
+	PromptInjectionEnabled bool   `json:"prompt_injection_enabled"`
+	PromptInjectionMode    string `json:"prompt_injection_mode"`
+	PromptInjectionContent string `json:"prompt_injection_content"`
 }
 
 type Account struct {

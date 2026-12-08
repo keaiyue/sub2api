@@ -163,6 +163,9 @@ func cloneGroupForDuplicate(source *Group, operationID string) *Group {
 		MaxReasoningEffort:          source.MaxReasoningEffort,
 		MaxReasoningEffortOverLimit: source.MaxReasoningEffortOverLimit,
 		ReasoningEffortMappings:     append([]ReasoningEffortMapping(nil), source.ReasoningEffortMappings...),
+		PromptInjectionEnabled:      source.PromptInjectionEnabled,
+		PromptInjectionMode:         source.PromptInjectionMode,
+		PromptInjectionContent:      source.PromptInjectionContent,
 	}
 }
 

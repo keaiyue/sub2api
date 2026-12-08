@@ -117,8 +117,17 @@ func (s *GatewayService) ForwardAsResponses(
 	isClaudeCode := false
 	shouldMimicClaudeCode := account.IsOAuth() && !isClaudeCode
 
+	mimicSystemBlockCount := 0
 	if shouldMimicClaudeCode {
 		anthropicBody = s.applyClaudeCodeOAuthMimicryToBody(ctx, c, account, anthropicBody, anthropicReq.System, mappedModel)
+		if enabled, _, _ := s.claudeOAuthSystemPromptInjectionSettings(ctx); enabled {
+			mimicSystemBlockCount = int(gjson.GetBytes(anthropicBody, "system.#").Int())
+		}
+	}
+	if !isOpenAIResponsesCompactPath(c) {
+		if injected, ok := injectGroupPromptAnthropicFromContext(c, anthropicBody, mimicSystemBlockCount); ok {
+			anthropicBody = injected
+		}
 	}
 
 	// 7. Enforce cache_control block limit

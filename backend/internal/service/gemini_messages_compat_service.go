@@ -556,7 +556,11 @@ func (s *GeminiMessagesCompatService) Forward(ctx context.Context, c *gin.Contex
 	// Vertex 账号的响应由 antigravity 处理器渲染：思考内容、thoughtSignature 与缓存用量都会回传给客户端，
 	// 非流式响应同样带思考内容；回给客户端的思考签名带 geminiVertexThinkingSignatureMarker。
 	renderWithAntigravity := account.IsVertexServiceAccount()
-	geminiReq, err := convertClaudeMessagesToGeminiRequest(body, mappedModel, true)
+	convertBody := body
+	if injected, ok := injectGroupPromptAnthropicFromContext(c, convertBody, 0); ok {
+		convertBody = injected
+	}
+	geminiReq, err := convertClaudeMessagesToGeminiRequest(convertBody, mappedModel, true)
 	if err != nil {
 		return nil, s.writeClaudeError(c, http.StatusBadRequest, "invalid_request_error", err.Error())
 	}
@@ -566,7 +570,7 @@ func (s *GeminiMessagesCompatService) Forward(ctx context.Context, c *gin.Contex
 	geminiReq = ensureGeminiFunctionCallThoughtSignatures(geminiReq)
 	includeThoughts := (req.Stream || renderWithAntigravity) && claudeRequestEnablesThinking(body)
 	geminiReq = applyGeminiCompatThinkingConfig(geminiReq, body, mappedModel, includeThoughts)
-	originalClaudeBody := body
+	originalClaudeBody := convertBody
 
 	proxyURL := ""
 	if account.ProxyID != nil && account.Proxy != nil {
@@ -1132,6 +1136,11 @@ func (s *GeminiMessagesCompatService) ForwardNative(ctx context.Context, c *gin.
 	// Some Gemini upstreams validate tool call parts strictly; ensure any `functionCall` part includes a
 	// `thoughtSignature` to avoid frequent INVALID_ARGUMENT 400s.
 	body = ensureGeminiFunctionCallThoughtSignatures(body)
+	if action == "generateContent" || action == "streamGenerateContent" {
+		if injected, ok := injectGroupPromptGeminiFromContext(c, body, 0); ok {
+			body = injected
+		}
+	}
 
 	mappedModel := originalModel
 	if account.Type == AccountTypeAPIKey || account.Type == AccountTypeServiceAccount {

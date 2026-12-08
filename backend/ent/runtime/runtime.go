@@ -1249,6 +1249,20 @@ func init() {
 	groupDescProfitSafetyBuffer := groupFields[65].Descriptor()
 	// group.DefaultProfitSafetyBuffer holds the default value on creation for the profit_safety_buffer field.
 	group.DefaultProfitSafetyBuffer = groupDescProfitSafetyBuffer.Default.(float64)
+	// groupDescPromptInjectionEnabled is the schema descriptor for prompt_injection_enabled field.
+	groupDescPromptInjectionEnabled := groupFields[66].Descriptor()
+	// group.DefaultPromptInjectionEnabled holds the default value on creation for the prompt_injection_enabled field.
+	group.DefaultPromptInjectionEnabled = groupDescPromptInjectionEnabled.Default.(bool)
+	// groupDescPromptInjectionMode is the schema descriptor for prompt_injection_mode field.
+	groupDescPromptInjectionMode := groupFields[67].Descriptor()
+	// group.DefaultPromptInjectionMode holds the default value on creation for the prompt_injection_mode field.
+	group.DefaultPromptInjectionMode = groupDescPromptInjectionMode.Default.(string)
+	// group.PromptInjectionModeValidator is a validator for the "prompt_injection_mode" field. It is called by the builders before save.
+	group.PromptInjectionModeValidator = groupDescPromptInjectionMode.Validators[0].(func(string) error)
+	// groupDescPromptInjectionContent is the schema descriptor for prompt_injection_content field.
+	groupDescPromptInjectionContent := groupFields[68].Descriptor()
+	// group.DefaultPromptInjectionContent holds the default value on creation for the prompt_injection_content field.
+	group.DefaultPromptInjectionContent = groupDescPromptInjectionContent.Default.(string)
 	idempotencyrecordMixin := schema.IdempotencyRecord{}.Mixin()
 	idempotencyrecordMixinFields0 := idempotencyrecordMixin[0].Fields()
 	_ = idempotencyrecordMixinFields0

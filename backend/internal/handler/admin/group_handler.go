@@ -144,6 +144,10 @@ type simpleModeGroupResponse struct {
 
 	I18n service.GroupI18n `json:"i18n,omitempty"`
 
+	PromptInjectionEnabled bool   `json:"prompt_injection_enabled"`
+	PromptInjectionMode    string `json:"prompt_injection_mode"`
+	PromptInjectionContent string `json:"prompt_injection_content"`
+
 	AccountCount            int64     `json:"account_count,omitempty"`
 	ActiveAccountCount      int64     `json:"active_account_count,omitempty"`
 	RateLimitedAccountCount int64     `json:"rate_limited_account_count,omitempty"`
@@ -158,10 +162,13 @@ func groupForSimpleMode(group *service.Group) *simpleModeGroupResponse {
 	}
 	return &simpleModeGroupResponse{
 		ID: group.ID, Name: group.Name, Description: group.Description, Platform: group.Platform,
-		Status:             group.Status,
-		I18n:               group.I18n,
-		AccountCount:       group.AccountCount,
-		ActiveAccountCount: group.ActiveAccountCount, RateLimitedAccountCount: group.RateLimitedAccountCount,
+		Status:                 group.Status,
+		I18n:                   group.I18n,
+		PromptInjectionEnabled: group.PromptInjectionEnabled,
+		PromptInjectionMode:    group.PromptInjectionMode,
+		PromptInjectionContent: group.PromptInjectionContent,
+		AccountCount:           group.AccountCount,
+		ActiveAccountCount:     group.ActiveAccountCount, RateLimitedAccountCount: group.RateLimitedAccountCount,
 		SortOrder: group.SortOrder, CreatedAt: group.CreatedAt, UpdatedAt: group.UpdatedAt,
 	}
 }
@@ -170,7 +177,12 @@ func sanitizeCreateGroupRequestForSimpleMode(req *CreateGroupRequest) {
 	if req == nil {
 		return
 	}
-	allowed := CreateGroupRequest{Name: req.Name, Description: req.Description, I18n: req.I18n, Platform: req.Platform}
+	allowed := CreateGroupRequest{
+		Name: req.Name, Description: req.Description, I18n: req.I18n, Platform: req.Platform,
+		PromptInjectionEnabled: req.PromptInjectionEnabled,
+		PromptInjectionMode:    req.PromptInjectionMode,
+		PromptInjectionContent: req.PromptInjectionContent,
+	}
 	allowed.RateMultiplier = 1
 	allowed.SubscriptionType = service.SubscriptionTypeStandard
 	*req = allowed
@@ -180,7 +192,12 @@ func sanitizeUpdateGroupRequestForSimpleMode(req *UpdateGroupRequest) {
 	if req == nil {
 		return
 	}
-	*req = UpdateGroupRequest{Name: req.Name, Description: req.Description, I18n: req.I18n}
+	*req = UpdateGroupRequest{
+		Name: req.Name, Description: req.Description, I18n: req.I18n,
+		PromptInjectionEnabled: req.PromptInjectionEnabled,
+		PromptInjectionMode:    req.PromptInjectionMode,
+		PromptInjectionContent: req.PromptInjectionContent,
+	}
 }
 
 // CreateGroupRequest represents create group request
@@ -256,6 +273,10 @@ type CreateGroupRequest struct {
 	MaxReasoningEffortOverLimit string `json:"max_reasoning_effort_over_limit"`
 	// Anthropic/OpenAI 推理强度映射，可按模型精确名、前缀或后缀限定。
 	ReasoningEffortMappings []service.ReasoningEffortMapping `json:"reasoning_effort_mappings"`
+	// 分组级提示词注入配置
+	PromptInjectionEnabled bool   `json:"prompt_injection_enabled"`
+	PromptInjectionMode    string `json:"prompt_injection_mode"`
+	PromptInjectionContent string `json:"prompt_injection_content"`
 	// 从指定分组复制账号（创建后自动绑定）
 	CopyAccountsFromGroupIDs []int64 `json:"copy_accounts_from_group_ids"`
 }
@@ -334,6 +355,10 @@ type UpdateGroupRequest struct {
 	MaxReasoningEffortOverLimit *string `json:"max_reasoning_effort_over_limit"`
 	// nil 不修改，空数组清空，非空数组替换。
 	ReasoningEffortMappings *[]service.ReasoningEffortMapping `json:"reasoning_effort_mappings"`
+	// 分组级提示词注入配置（nil 表示不修改）
+	PromptInjectionEnabled *bool   `json:"prompt_injection_enabled"`
+	PromptInjectionMode    *string `json:"prompt_injection_mode"`
+	PromptInjectionContent *string `json:"prompt_injection_content"`
 	// 从指定分组复制账号（同步操作：先清空当前分组的账号绑定，再绑定源分组的账号）
 	CopyAccountsFromGroupIDs []int64 `json:"copy_accounts_from_group_ids"`
 }
@@ -733,6 +758,9 @@ func (h *GroupHandler) Create(c *gin.Context) {
 		MaxReasoningEffort:              req.MaxReasoningEffort,
 		MaxReasoningEffortOverLimit:     req.MaxReasoningEffortOverLimit,
 		ReasoningEffortMappings:         req.ReasoningEffortMappings,
+		PromptInjectionEnabled:          req.PromptInjectionEnabled,
+		PromptInjectionMode:             req.PromptInjectionMode,
+		PromptInjectionContent:          req.PromptInjectionContent,
 		CopyAccountsFromGroupIDs:        req.CopyAccountsFromGroupIDs,
 	})
 	if err != nil {
@@ -882,6 +910,9 @@ func (h *GroupHandler) Update(c *gin.Context) {
 		MaxReasoningEffort:              req.MaxReasoningEffort,
 		MaxReasoningEffortOverLimit:     req.MaxReasoningEffortOverLimit,
 		ReasoningEffortMappings:         req.ReasoningEffortMappings,
+		PromptInjectionEnabled:          req.PromptInjectionEnabled,
+		PromptInjectionMode:             req.PromptInjectionMode,
+		PromptInjectionContent:          req.PromptInjectionContent,
 		CopyAccountsFromGroupIDs:        req.CopyAccountsFromGroupIDs,
 	})
 	if err != nil {

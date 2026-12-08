@@ -1330,6 +1330,40 @@ export default {
         enabled: '已启用',
         disabled: '已禁用'
       },
+      promptInjection: {
+        title: '提示词注入',
+        description:
+          '启用后，将自动向路由到此分组的所有 API 请求注入配置的提示词（支持 Claude、OpenAI、Gemini、Grok）。',
+        disabledWithDraftHint:
+          '提示词注入当前已关闭。草稿内容会保留，在重新启用前不会注入到请求中。',
+        modeLabel: '注入模式',
+        modes: {
+          system_prepend: '系统提示词前置',
+          system_append: '系统提示词后置',
+          user_prepend: '用户提示词前置',
+          user_append: '用户提示词后置'
+        },
+        modeHints: {
+          system_prepend:
+            '插入在客户端系统提示词之前（默认）。提示：使用“系统提示词后置”通常更能保持 Prompt Cache 命中率。',
+          system_append:
+            '追加在客户端系统提示词之后，可更好地保持已有系统前缀的 Prompt Cache 命中率。',
+          user_prepend: '插入在用户提示词内容的开头。',
+          user_append: '追加在用户提示词内容的末尾。'
+        },
+        contentLabel: '提示词内容',
+        contentPlaceholder:
+          '示例：回答请保持简洁；给出代码建议时请注明相关文件路径。',
+        byteCount: '{used} / {max} 字节',
+        compatibilityNote:
+          '非管理员用户无法查看注入的提示词。对于使用 cachedContent 的 Gemini 请求，系统模式注入会自动跳过。',
+        errors: {
+          contentRequired: '启用提示词注入时，提示词内容不能为空。',
+          contentTooLong: '提示词内容不能超过 {max} 字节（UTF-8）。'
+        },
+        badge: '提示词',
+        badgeTooltip: '已启用提示词注入（{mode}）'
+      },
       supportedScopes: {
         title: '支持的模型系列',
         tooltip: '选择此分组支持的模型系列。未勾选的系列将不会被路由到此分组。',

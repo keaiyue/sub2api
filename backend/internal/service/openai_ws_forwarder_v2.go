@@ -663,6 +663,7 @@ readLoop:
 				}
 			}
 			message = restoreCodexToolNamesFromContext(c, message)
+			message = restoreOpenAIResponsesInstructionsEchoInEvent(c, message)
 		}
 		if openAIWSMessageShouldParseUsage(eventType, message) {
 			parseOpenAIWSResponseUsageFromCompletedEvent(message, usage)
@@ -812,6 +813,7 @@ readLoop:
 			finalResponse = s.replaceModelInResponseBody(finalResponse, mappedModel, originalModel)
 		}
 		finalResponse = s.correctToolCallsInResponseBody(finalResponse)
+		finalResponse = restoreOpenAIResponsesInstructionsEchoInResponse(c, finalResponse)
 		populateOpenAIUsageFromResponseJSON(finalResponse, usage)
 		if responseID == "" {
 			responseID = strings.TrimSpace(gjson.GetBytes(finalResponse, "id").String())

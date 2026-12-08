@@ -30,6 +30,7 @@ type openAIWSClientFrameConn struct {
 	// model identifier they supplied for the current turn.
 	restoreResponseModel func([]byte) []byte
 	restoreToolNames     func([]byte) []byte
+	restoreInstructions  func([]byte) []byte
 	// Upstream reports its own catalog ETag; clients compare it with the ETag
 	// of the manifest the gateway served them.
 	rewriteModelsETag func([]byte) []byte
@@ -657,6 +658,9 @@ func (c *openAIWSClientFrameConn) WriteFrame(ctx context.Context, msgType coderw
 		if c.restoreToolNames != nil {
 			payload = c.restoreToolNames(payload)
 		}
+		if c.restoreInstructions != nil {
+			payload = c.restoreInstructions(payload)
+		}
 		if c.rewriteModelsETag != nil {
 			payload = c.rewriteModelsETag(payload)
 		}
@@ -804,6 +808,14 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 		return NewOpenAIWSClientCloseError(coderws.StatusPolicyViolation, blocked.Message, blocked)
 	}
 	firstClientMessage = updatedFirst
+	var instructionsEchoRestore atomic.Pointer[string]
+	if strings.TrimSpace(gjson.GetBytes(firstClientMessage, "type").String()) == "response.create" {
+		if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, firstClientMessage); ok {
+			firstClientMessage = injected
+			restore := computeOpenAIResponsesInstructionsEchoRestore(originalFirstClientMessage, firstClientMessage)
+			instructionsEchoRestore.Store(&restore)
+		}
+	}
 
 	// 在 policy filter 之后再提取 service_tier / reasoning_effort 用于
 	// usage 上报：filter 命中时 service_tier 已经从 firstClientMessage 中删除，
@@ -983,6 +995,12 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 		restoreToolNames: func(payload []byte) []byte {
 			return restoreCodexToolNamesFromContext(c, payload)
 		},
+		restoreInstructions: func(payload []byte) []byte {
+			if restore := instructionsEchoRestore.Load(); restore != nil && *restore != "" {
+				return restoreOpenAIResponsesInstructionsAtPath(payload, "response.instructions", *restore)
+			}
+			return payload
+		},
 		rewriteModelsETag: func(payload []byte) []byte {
 			return rewriteCodexResponseMetadataModelsETag(getOpenAIGroupIDFromContext(c), payload)
 		},
@@ -1134,6 +1152,13 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 			//     覆盖（Store(nil)），因为 OpenAI 上游对该帧实际不传
 			//     service_tier 时按 default 处理，billing 应如实反映。
 			if policyErr == nil && blocked == nil && isResponseCreate {
+				if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, out); ok {
+					restore := computeOpenAIResponsesInstructionsEchoRestore(out, injected)
+					instructionsEchoRestore.Store(&restore)
+					out = injected
+				} else {
+					instructionsEchoRestore.Store(nil)
+				}
 				usageMeta.updateFromResponseCreate(out, model, requestModelForThisFrame)
 				_, actualModel := usageMeta.turnModels(requestModelForThisFrame)
 				SetOpsUpstreamModel(c, actualModel)

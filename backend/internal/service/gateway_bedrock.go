@@ -87,6 +87,13 @@ func (s *GatewayService) forwardBedrock(
 		return nil, err
 	}
 
+	if injected, ok := injectGroupPromptAnthropicFromContext(c, body, 0); ok {
+		if err := parsed.ReplaceBody(injected); err != nil {
+			return nil, fmt.Errorf("rewrite request body: %w", err)
+		}
+		body = parsed.Body.Bytes()
+	}
+
 	bedrockBody, err := PrepareBedrockRequestBodyWithTokens(body, mappedModel, betaTokens, false)
 	if err != nil {
 		return nil, fmt.Errorf("prepare bedrock request body: %w", err)

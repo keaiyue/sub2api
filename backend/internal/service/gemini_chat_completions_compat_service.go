@@ -31,8 +31,13 @@ func (s *GeminiMessagesCompatService) ForwardAsChatCompletions(
 ) (*ForwardResult, error) {
 	startTime := time.Now()
 
+	injectedBody := body
+	if next, ok := injectGroupPromptOpenAIChatFromContext(c, injectedBody); ok {
+		injectedBody = next
+	}
+
 	var ccReq apicompat.ChatCompletionsRequest
-	if err := json.Unmarshal(body, &ccReq); err != nil {
+	if err := json.Unmarshal(injectedBody, &ccReq); err != nil {
 		return nil, s.writeChatCompletionsError(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
 	}
 	if strings.TrimSpace(ccReq.Model) == "" {

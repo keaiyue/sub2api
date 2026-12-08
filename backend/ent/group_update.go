@@ -1252,6 +1252,48 @@ func (_u *GroupUpdate) AddProfitSafetyBuffer(v float64) *GroupUpdate {
 	return _u
 }
 
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (_u *GroupUpdate) SetPromptInjectionEnabled(v bool) *GroupUpdate {
+	_u.mutation.SetPromptInjectionEnabled(v)
+	return _u
+}
+
+// SetNillablePromptInjectionEnabled sets the "prompt_injection_enabled" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillablePromptInjectionEnabled(v *bool) *GroupUpdate {
+	if v != nil {
+		_u.SetPromptInjectionEnabled(*v)
+	}
+	return _u
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (_u *GroupUpdate) SetPromptInjectionMode(v string) *GroupUpdate {
+	_u.mutation.SetPromptInjectionMode(v)
+	return _u
+}
+
+// SetNillablePromptInjectionMode sets the "prompt_injection_mode" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillablePromptInjectionMode(v *string) *GroupUpdate {
+	if v != nil {
+		_u.SetPromptInjectionMode(*v)
+	}
+	return _u
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (_u *GroupUpdate) SetPromptInjectionContent(v string) *GroupUpdate {
+	_u.mutation.SetPromptInjectionContent(v)
+	return _u
+}
+
+// SetNillablePromptInjectionContent sets the "prompt_injection_content" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillablePromptInjectionContent(v *string) *GroupUpdate {
+	if v != nil {
+		_u.SetPromptInjectionContent(*v)
+	}
+	return _u
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_u *GroupUpdate) AddAPIKeyIDs(ids ...int64) *GroupUpdate {
 	_u.mutation.AddAPIKeyIDs(ids...)
@@ -1580,6 +1622,11 @@ func (_u *GroupUpdate) check() error {
 	if v, ok := _u.mutation.MaxReasoningEffortOverLimit(); ok {
 		if err := group.MaxReasoningEffortOverLimitValidator(v); err != nil {
 			return &ValidationError{Name: "max_reasoning_effort_over_limit", err: fmt.Errorf(`ent: validator failed for field "Group.max_reasoning_effort_over_limit": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PromptInjectionMode(); ok {
+		if err := group.PromptInjectionModeValidator(v); err != nil {
+			return &ValidationError{Name: "prompt_injection_mode", err: fmt.Errorf(`ent: validator failed for field "Group.prompt_injection_mode": %w`, err)}
 		}
 	}
 	return nil
@@ -1959,6 +2006,15 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedProfitSafetyBuffer(); ok {
 		_spec.AddField(group.FieldProfitSafetyBuffer, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionEnabled(); ok {
+		_spec.SetField(group.FieldPromptInjectionEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionMode(); ok {
+		_spec.SetField(group.FieldPromptInjectionMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionContent(); ok {
+		_spec.SetField(group.FieldPromptInjectionContent, field.TypeString, value)
 	}
 	if _u.mutation.APIKeysCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -3489,6 +3545,48 @@ func (_u *GroupUpdateOne) AddProfitSafetyBuffer(v float64) *GroupUpdateOne {
 	return _u
 }
 
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (_u *GroupUpdateOne) SetPromptInjectionEnabled(v bool) *GroupUpdateOne {
+	_u.mutation.SetPromptInjectionEnabled(v)
+	return _u
+}
+
+// SetNillablePromptInjectionEnabled sets the "prompt_injection_enabled" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillablePromptInjectionEnabled(v *bool) *GroupUpdateOne {
+	if v != nil {
+		_u.SetPromptInjectionEnabled(*v)
+	}
+	return _u
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (_u *GroupUpdateOne) SetPromptInjectionMode(v string) *GroupUpdateOne {
+	_u.mutation.SetPromptInjectionMode(v)
+	return _u
+}
+
+// SetNillablePromptInjectionMode sets the "prompt_injection_mode" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillablePromptInjectionMode(v *string) *GroupUpdateOne {
+	if v != nil {
+		_u.SetPromptInjectionMode(*v)
+	}
+	return _u
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (_u *GroupUpdateOne) SetPromptInjectionContent(v string) *GroupUpdateOne {
+	_u.mutation.SetPromptInjectionContent(v)
+	return _u
+}
+
+// SetNillablePromptInjectionContent sets the "prompt_injection_content" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillablePromptInjectionContent(v *string) *GroupUpdateOne {
+	if v != nil {
+		_u.SetPromptInjectionContent(*v)
+	}
+	return _u
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_u *GroupUpdateOne) AddAPIKeyIDs(ids ...int64) *GroupUpdateOne {
 	_u.mutation.AddAPIKeyIDs(ids...)
@@ -3830,6 +3928,11 @@ func (_u *GroupUpdateOne) check() error {
 	if v, ok := _u.mutation.MaxReasoningEffortOverLimit(); ok {
 		if err := group.MaxReasoningEffortOverLimitValidator(v); err != nil {
 			return &ValidationError{Name: "max_reasoning_effort_over_limit", err: fmt.Errorf(`ent: validator failed for field "Group.max_reasoning_effort_over_limit": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PromptInjectionMode(); ok {
+		if err := group.PromptInjectionModeValidator(v); err != nil {
+			return &ValidationError{Name: "prompt_injection_mode", err: fmt.Errorf(`ent: validator failed for field "Group.prompt_injection_mode": %w`, err)}
 		}
 	}
 	return nil
@@ -4226,6 +4329,15 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 	}
 	if value, ok := _u.mutation.AddedProfitSafetyBuffer(); ok {
 		_spec.AddField(group.FieldProfitSafetyBuffer, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionEnabled(); ok {
+		_spec.SetField(group.FieldPromptInjectionEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionMode(); ok {
+		_spec.SetField(group.FieldPromptInjectionMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PromptInjectionContent(); ok {
+		_spec.SetField(group.FieldPromptInjectionContent, field.TypeString, value)
 	}
 	if _u.mutation.APIKeysCleared() {
 		edge := &sqlgraph.EdgeSpec{

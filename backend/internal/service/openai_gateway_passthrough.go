@@ -349,6 +349,14 @@ func (s *OpenAIGatewayService) forwardOpenAIPassthrough(
 	if c != nil {
 		c.Set("openai_passthrough", true)
 	}
+	// Inject after defaultCodexSynthInstructions and OAuth passthrough normalization
+	// so empty Codex instructions still receive the default base instructions;
+	// skip /responses/compact. syncOpenAIResponsesInstructionsEcho restores echo.
+	if !isOpenAIResponsesCompactPath(c) {
+		if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, body); ok {
+			body = injected
+		}
+	}
 
 	agentTaskRecoveryTried := false
 	compactModelFallbackRetried := false

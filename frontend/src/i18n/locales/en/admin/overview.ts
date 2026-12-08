@@ -1331,6 +1331,40 @@ export default {
         enabled: 'Enabled',
         disabled: 'Disabled'
       },
+      promptInjection: {
+        title: 'Prompt Injection',
+        description:
+          'When enabled, automatically injects a configured prompt into every API request routed to this group (Claude, OpenAI, Gemini, Grok).',
+        disabledWithDraftHint:
+          'Prompt injection is currently disabled. Your draft content is preserved and will not be injected until enabled.',
+        modeLabel: 'Injection Mode',
+        modes: {
+          system_prepend: 'System Prompt Prepend',
+          system_append: 'System Prompt Append',
+          user_prepend: 'User Prompt Prepend',
+          user_append: 'User Prompt Append'
+        },
+        modeHints: {
+          system_prepend:
+            'Inserts before the client system prompt (default). Tip: System Prompt Append usually better preserves Prompt Cache hit rates.',
+          system_append:
+            'Appends after the client system prompt. Better preserves Prompt Cache hit rates on existing system prefixes.',
+          user_prepend: 'Inserts at the beginning of the user prompt content.',
+          user_append: 'Appends to the end of the user prompt content.'
+        },
+        contentLabel: 'Prompt Content',
+        contentPlaceholder:
+          'Example: Always respond concisely and cite relevant file paths when making code recommendations.',
+        byteCount: '{used} / {max} bytes',
+        compatibilityNote:
+          'Non-admin users cannot view injected prompts. For Gemini requests using cachedContent, system-mode injection is skipped automatically.',
+        errors: {
+          contentRequired: 'Prompt content is required when prompt injection is enabled.',
+          contentTooLong: 'Prompt content cannot exceed {max} UTF-8 bytes.'
+        },
+        badge: 'Prompt',
+        badgeTooltip: 'Prompt injection enabled ({mode})'
+      },
       supportedScopes: {
         title: 'Supported Model Families',
         tooltip: 'Select the model families this group supports. Unchecked families will not be routed to this group.',

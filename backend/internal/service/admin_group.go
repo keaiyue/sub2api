@@ -377,13 +377,40 @@ func sanitizeGroupOpenAIFast(group *Group) {
 	}
 }
 
+func normalizeAndValidatePromptInjection(enabled bool, mode, content string) (string, error) {
+	if mode == "" {
+		mode = PromptInjectionModeSystemPrepend
+	} else if !IsValidPromptInjectionMode(mode) {
+		return "", infraerrors.BadRequest(
+			"INVALID_PROMPT_INJECTION_MODE",
+			fmt.Sprintf("invalid prompt_injection_mode %q: must be one of system_prepend, system_append, user_prepend, user_append", mode),
+		)
+	}
+	if len(content) > MaxPromptInjectionContentBytes {
+		return "", infraerrors.BadRequest(
+			"PROMPT_INJECTION_CONTENT_TOO_LARGE",
+			fmt.Sprintf("prompt_injection_content exceeds maximum length of %d UTF-8 bytes", MaxPromptInjectionContentBytes),
+		)
+	}
+	if enabled && strings.TrimSpace(content) == "" {
+		return "", infraerrors.BadRequest(
+			"PROMPT_INJECTION_CONTENT_REQUIRED",
+			"prompt_injection_content cannot be empty when prompt_injection_enabled is true",
+		)
+	}
+	return mode, nil
+}
+
 func normalizeCreateGroupInputForSimpleMode(input *CreateGroupInput) {
 	if input == nil {
 		return
 	}
 	*input = CreateGroupInput{
 		Name: input.Name, Description: input.Description, I18n: input.I18n, Platform: input.Platform,
-		RateMultiplier: 1, SubscriptionType: SubscriptionTypeStandard,
+		PromptInjectionEnabled: input.PromptInjectionEnabled,
+		PromptInjectionMode:    input.PromptInjectionMode,
+		PromptInjectionContent: input.PromptInjectionContent,
+		RateMultiplier:         1, SubscriptionType: SubscriptionTypeStandard,
 	}
 }
 
@@ -391,7 +418,12 @@ func normalizeUpdateGroupInputForSimpleMode(input *UpdateGroupInput) {
 	if input == nil {
 		return
 	}
-	*input = UpdateGroupInput{Name: input.Name, Description: input.Description, I18n: input.I18n}
+	*input = UpdateGroupInput{
+		Name: input.Name, Description: input.Description, I18n: input.I18n,
+		PromptInjectionEnabled: input.PromptInjectionEnabled,
+		PromptInjectionMode:    input.PromptInjectionMode,
+		PromptInjectionContent: input.PromptInjectionContent,
+	}
 }
 
 func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupInput) (*Group, error) {
@@ -577,6 +609,14 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 	if err != nil {
 		return nil, err
 	}
+	promptInjectionMode, err := normalizeAndValidatePromptInjection(
+		input.PromptInjectionEnabled,
+		input.PromptInjectionMode,
+		input.PromptInjectionContent,
+	)
+	if err != nil {
+		return nil, err
+	}
 
 	group := &Group{
 		Name:                            input.Name,
@@ -643,6 +683,9 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 		MaxReasoningEffort:          maxReasoningEffort,
 		MaxReasoningEffortOverLimit: maxReasoningEffortOverLimit,
 		ReasoningEffortMappings:     reasoningEffortMappings,
+		PromptInjectionEnabled:      input.PromptInjectionEnabled,
+		PromptInjectionMode:         promptInjectionMode,
+		PromptInjectionContent:      input.PromptInjectionContent,
 	}
 	sanitizeGroupMessagesDispatchFields(group)
 	sanitizeGroupOpenAIFast(group)
@@ -1075,6 +1118,29 @@ func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *Upd
 		}
 		group.ReasoningEffortMappings = reasoningEffortMappings
 	}
+	nextPromptInjectionEnabled := group.PromptInjectionEnabled
+	nextPromptInjectionMode := group.PromptInjectionMode
+	nextPromptInjectionContent := group.PromptInjectionContent
+	if input.PromptInjectionEnabled != nil {
+		nextPromptInjectionEnabled = *input.PromptInjectionEnabled
+	}
+	if input.PromptInjectionMode != nil {
+		nextPromptInjectionMode = *input.PromptInjectionMode
+	}
+	if input.PromptInjectionContent != nil {
+		nextPromptInjectionContent = *input.PromptInjectionContent
+	}
+	normalizedPromptInjectionMode, err := normalizeAndValidatePromptInjection(
+		nextPromptInjectionEnabled,
+		nextPromptInjectionMode,
+		nextPromptInjectionContent,
+	)
+	if err != nil {
+		return nil, err
+	}
+	group.PromptInjectionEnabled = nextPromptInjectionEnabled
+	group.PromptInjectionMode = normalizedPromptInjectionMode
+	group.PromptInjectionContent = nextPromptInjectionContent
 	sanitizeGroupMessagesDispatchFields(group)
 	sanitizeGroupOpenAIFast(group)
 	if group.Platform != PlatformOpenAI && group.Platform != PlatformComposite {

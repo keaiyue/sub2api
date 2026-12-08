@@ -940,6 +940,48 @@ func (_c *GroupCreate) SetNillableProfitSafetyBuffer(v *float64) *GroupCreate {
 	return _c
 }
 
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (_c *GroupCreate) SetPromptInjectionEnabled(v bool) *GroupCreate {
+	_c.mutation.SetPromptInjectionEnabled(v)
+	return _c
+}
+
+// SetNillablePromptInjectionEnabled sets the "prompt_injection_enabled" field if the given value is not nil.
+func (_c *GroupCreate) SetNillablePromptInjectionEnabled(v *bool) *GroupCreate {
+	if v != nil {
+		_c.SetPromptInjectionEnabled(*v)
+	}
+	return _c
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (_c *GroupCreate) SetPromptInjectionMode(v string) *GroupCreate {
+	_c.mutation.SetPromptInjectionMode(v)
+	return _c
+}
+
+// SetNillablePromptInjectionMode sets the "prompt_injection_mode" field if the given value is not nil.
+func (_c *GroupCreate) SetNillablePromptInjectionMode(v *string) *GroupCreate {
+	if v != nil {
+		_c.SetPromptInjectionMode(*v)
+	}
+	return _c
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (_c *GroupCreate) SetPromptInjectionContent(v string) *GroupCreate {
+	_c.mutation.SetPromptInjectionContent(v)
+	return _c
+}
+
+// SetNillablePromptInjectionContent sets the "prompt_injection_content" field if the given value is not nil.
+func (_c *GroupCreate) SetNillablePromptInjectionContent(v *string) *GroupCreate {
+	if v != nil {
+		_c.SetPromptInjectionContent(*v)
+	}
+	return _c
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_c *GroupCreate) AddAPIKeyIDs(ids ...int64) *GroupCreate {
 	_c.mutation.AddAPIKeyIDs(ids...)
@@ -1257,6 +1299,18 @@ func (_c *GroupCreate) defaults() error {
 		v := group.DefaultProfitSafetyBuffer
 		_c.mutation.SetProfitSafetyBuffer(v)
 	}
+	if _, ok := _c.mutation.PromptInjectionEnabled(); !ok {
+		v := group.DefaultPromptInjectionEnabled
+		_c.mutation.SetPromptInjectionEnabled(v)
+	}
+	if _, ok := _c.mutation.PromptInjectionMode(); !ok {
+		v := group.DefaultPromptInjectionMode
+		_c.mutation.SetPromptInjectionMode(v)
+	}
+	if _, ok := _c.mutation.PromptInjectionContent(); !ok {
+		v := group.DefaultPromptInjectionContent
+		_c.mutation.SetPromptInjectionContent(v)
+	}
 	return nil
 }
 
@@ -1472,6 +1526,20 @@ func (_c *GroupCreate) check() error {
 	}
 	if _, ok := _c.mutation.ProfitSafetyBuffer(); !ok {
 		return &ValidationError{Name: "profit_safety_buffer", err: errors.New(`ent: missing required field "Group.profit_safety_buffer"`)}
+	}
+	if _, ok := _c.mutation.PromptInjectionEnabled(); !ok {
+		return &ValidationError{Name: "prompt_injection_enabled", err: errors.New(`ent: missing required field "Group.prompt_injection_enabled"`)}
+	}
+	if _, ok := _c.mutation.PromptInjectionMode(); !ok {
+		return &ValidationError{Name: "prompt_injection_mode", err: errors.New(`ent: missing required field "Group.prompt_injection_mode"`)}
+	}
+	if v, ok := _c.mutation.PromptInjectionMode(); ok {
+		if err := group.PromptInjectionModeValidator(v); err != nil {
+			return &ValidationError{Name: "prompt_injection_mode", err: fmt.Errorf(`ent: validator failed for field "Group.prompt_injection_mode": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.PromptInjectionContent(); !ok {
+		return &ValidationError{Name: "prompt_injection_content", err: errors.New(`ent: missing required field "Group.prompt_injection_content"`)}
 	}
 	return nil
 }
@@ -1775,6 +1843,18 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ProfitSafetyBuffer(); ok {
 		_spec.SetField(group.FieldProfitSafetyBuffer, field.TypeFloat64, value)
 		_node.ProfitSafetyBuffer = value
+	}
+	if value, ok := _c.mutation.PromptInjectionEnabled(); ok {
+		_spec.SetField(group.FieldPromptInjectionEnabled, field.TypeBool, value)
+		_node.PromptInjectionEnabled = value
+	}
+	if value, ok := _c.mutation.PromptInjectionMode(); ok {
+		_spec.SetField(group.FieldPromptInjectionMode, field.TypeString, value)
+		_node.PromptInjectionMode = value
+	}
+	if value, ok := _c.mutation.PromptInjectionContent(); ok {
+		_spec.SetField(group.FieldPromptInjectionContent, field.TypeString, value)
+		_node.PromptInjectionContent = value
 	}
 	if nodes := _c.mutation.APIKeysIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -3021,6 +3101,42 @@ func (u *GroupUpsert) UpdateProfitSafetyBuffer() *GroupUpsert {
 // AddProfitSafetyBuffer adds v to the "profit_safety_buffer" field.
 func (u *GroupUpsert) AddProfitSafetyBuffer(v float64) *GroupUpsert {
 	u.Add(group.FieldProfitSafetyBuffer, v)
+	return u
+}
+
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (u *GroupUpsert) SetPromptInjectionEnabled(v bool) *GroupUpsert {
+	u.Set(group.FieldPromptInjectionEnabled, v)
+	return u
+}
+
+// UpdatePromptInjectionEnabled sets the "prompt_injection_enabled" field to the value that was provided on create.
+func (u *GroupUpsert) UpdatePromptInjectionEnabled() *GroupUpsert {
+	u.SetExcluded(group.FieldPromptInjectionEnabled)
+	return u
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (u *GroupUpsert) SetPromptInjectionMode(v string) *GroupUpsert {
+	u.Set(group.FieldPromptInjectionMode, v)
+	return u
+}
+
+// UpdatePromptInjectionMode sets the "prompt_injection_mode" field to the value that was provided on create.
+func (u *GroupUpsert) UpdatePromptInjectionMode() *GroupUpsert {
+	u.SetExcluded(group.FieldPromptInjectionMode)
+	return u
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (u *GroupUpsert) SetPromptInjectionContent(v string) *GroupUpsert {
+	u.Set(group.FieldPromptInjectionContent, v)
+	return u
+}
+
+// UpdatePromptInjectionContent sets the "prompt_injection_content" field to the value that was provided on create.
+func (u *GroupUpsert) UpdatePromptInjectionContent() *GroupUpsert {
+	u.SetExcluded(group.FieldPromptInjectionContent)
 	return u
 }
 
@@ -4343,6 +4459,48 @@ func (u *GroupUpsertOne) AddProfitSafetyBuffer(v float64) *GroupUpsertOne {
 func (u *GroupUpsertOne) UpdateProfitSafetyBuffer() *GroupUpsertOne {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateProfitSafetyBuffer()
+	})
+}
+
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (u *GroupUpsertOne) SetPromptInjectionEnabled(v bool) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionEnabled(v)
+	})
+}
+
+// UpdatePromptInjectionEnabled sets the "prompt_injection_enabled" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdatePromptInjectionEnabled() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionEnabled()
+	})
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (u *GroupUpsertOne) SetPromptInjectionMode(v string) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionMode(v)
+	})
+}
+
+// UpdatePromptInjectionMode sets the "prompt_injection_mode" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdatePromptInjectionMode() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionMode()
+	})
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (u *GroupUpsertOne) SetPromptInjectionContent(v string) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionContent(v)
+	})
+}
+
+// UpdatePromptInjectionContent sets the "prompt_injection_content" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdatePromptInjectionContent() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionContent()
 	})
 }
 
@@ -5831,6 +5989,48 @@ func (u *GroupUpsertBulk) AddProfitSafetyBuffer(v float64) *GroupUpsertBulk {
 func (u *GroupUpsertBulk) UpdateProfitSafetyBuffer() *GroupUpsertBulk {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateProfitSafetyBuffer()
+	})
+}
+
+// SetPromptInjectionEnabled sets the "prompt_injection_enabled" field.
+func (u *GroupUpsertBulk) SetPromptInjectionEnabled(v bool) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionEnabled(v)
+	})
+}
+
+// UpdatePromptInjectionEnabled sets the "prompt_injection_enabled" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdatePromptInjectionEnabled() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionEnabled()
+	})
+}
+
+// SetPromptInjectionMode sets the "prompt_injection_mode" field.
+func (u *GroupUpsertBulk) SetPromptInjectionMode(v string) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionMode(v)
+	})
+}
+
+// UpdatePromptInjectionMode sets the "prompt_injection_mode" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdatePromptInjectionMode() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionMode()
+	})
+}
+
+// SetPromptInjectionContent sets the "prompt_injection_content" field.
+func (u *GroupUpsertBulk) SetPromptInjectionContent(v string) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetPromptInjectionContent(v)
+	})
+}
+
+// UpdatePromptInjectionContent sets the "prompt_injection_content" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdatePromptInjectionContent() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdatePromptInjectionContent()
 	})
 }
 

@@ -639,6 +639,12 @@ export interface Group {
   updated_at: string
 }
 
+export type PromptInjectionMode =
+  | 'system_prepend'
+  | 'system_append'
+  | 'user_prepend'
+  | 'user_append'
+
 export interface AdminGroup extends Group {
   // 管理端的 name / description 始终是原字段，各语言译文另放在 i18n 里
   i18n?: GroupI18n
@@ -658,6 +664,11 @@ export interface AdminGroup extends Group {
 
   // MCP XML 协议注入（仅 antigravity 平台使用）
   mcp_xml_inject: boolean
+
+  // 分组级提示词注入配置（仅管理员可见，不得下放到 Group）
+  prompt_injection_enabled: boolean
+  prompt_injection_mode: PromptInjectionMode
+  prompt_injection_content: string
 
   // 支持的模型系列（仅 antigravity 平台使用）
   supported_model_scopes?: string[]
@@ -858,6 +869,9 @@ export interface CreateGroupRequest {
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null
   mcp_xml_inject?: boolean
+  prompt_injection_enabled?: boolean
+  prompt_injection_mode?: PromptInjectionMode
+  prompt_injection_content?: string
   supported_model_scopes?: string[]
   model_allowlist?: ModelAllowlist
   codex_models_manifest_config?: CodexModelsManifestConfig
@@ -927,6 +941,9 @@ export interface UpdateGroupRequest {
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null
   mcp_xml_inject?: boolean
+  prompt_injection_enabled?: boolean
+  prompt_injection_mode?: PromptInjectionMode
+  prompt_injection_content?: string
   supported_model_scopes?: string[]
   model_allowlist?: ModelAllowlist
   codex_models_manifest_config?: CodexModelsManifestConfig

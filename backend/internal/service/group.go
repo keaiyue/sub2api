@@ -15,6 +15,15 @@ type OpenAIMessagesDispatchModelConfig = domain.OpenAIMessagesDispatchModelConfi
 type GroupCodexModelsManifestConfig = domain.GroupCodexModelsManifestConfig
 type ReasoningEffortMapping = domain.ReasoningEffortMapping
 
+const (
+	PromptInjectionModeSystemPrepend = "system_prepend"
+	PromptInjectionModeSystemAppend  = "system_append"
+	PromptInjectionModeUserPrepend   = "user_prepend"
+	PromptInjectionModeUserAppend    = "user_append"
+
+	MaxPromptInjectionContentBytes = 65536
+)
+
 type Group struct {
 	ID             int64
 	Name           string
@@ -134,6 +143,11 @@ type Group struct {
 	ProfitControlEnabled bool
 	ProfitMinMargin      float64 // 最低毛利率，小数存储（0.30=30%）
 	ProfitSafetyBuffer   float64 // 安全缓冲，小数，与 margin 相加后从 D 中扣除
+
+	// 分组级提示词注入配置（所有平台分组均支持，仅管理端 DTO 可见）
+	PromptInjectionEnabled bool
+	PromptInjectionMode    string
+	PromptInjectionContent string
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -478,4 +492,31 @@ func (g *Group) GetSearchPricePer1k() *float64 {
 		return nil
 	}
 	return g.SearchPricePer1k
+}
+
+// IsValidPromptInjectionMode reports whether mode is a supported group prompt injection mode.
+func IsValidPromptInjectionMode(mode string) bool {
+	switch mode {
+	case PromptInjectionModeSystemPrepend,
+		PromptInjectionModeSystemAppend,
+		PromptInjectionModeUserPrepend,
+		PromptInjectionModeUserAppend:
+		return true
+	default:
+		return false
+	}
+}
+
+// ActivePromptInjection returns the effective prompt injection mode and content when
+// prompt injection is enabled and contains non-whitespace content. Unknown or empty
+// modes defensively default to PromptInjectionModeSystemPrepend.
+func (g *Group) ActivePromptInjection() (mode, content string, ok bool) {
+	if g == nil || !g.PromptInjectionEnabled || strings.TrimSpace(g.PromptInjectionContent) == "" {
+		return "", "", false
+	}
+	mode = g.PromptInjectionMode
+	if !IsValidPromptInjectionMode(mode) {
+		mode = PromptInjectionModeSystemPrepend
+	}
+	return mode, g.PromptInjectionContent, true
 }

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
@@ -237,6 +238,7 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 		return rebuilt, nil
 	}
 
+	var instructionsEchoRestore atomic.Pointer[string]
 	parseClientPayload := func(turn int, raw []byte) (openAIWSClientPayload, error) {
 		trimmed := bytes.TrimSpace(raw)
 		if len(trimmed) == 0 {
@@ -500,6 +502,13 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 			)
 		}
 		normalized = policyApplied
+		if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, normalized); ok {
+			normalized = injected
+			restore := computeOpenAIResponsesInstructionsEchoRestore(trimmed, normalized)
+			instructionsEchoRestore.Store(&restore)
+		} else {
+			instructionsEchoRestore.Store(nil)
+		}
 		ingressSessionOriginalModel = originalModel
 
 		return openAIWSClientPayload{
@@ -521,6 +530,9 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 		writeCtx, cancel := newOpenAIWSDownstreamWriteContext(ctx, hooks, s.openAIWSWriteTimeout())
 		defer cancel()
 		message = restoreCodexToolNamesFromContext(c, message)
+		if restore := instructionsEchoRestore.Load(); restore != nil && *restore != "" {
+			message = restoreOpenAIResponsesInstructionsAtPath(message, "response.instructions", *restore)
+		}
 		message = rewriteCodexResponseMetadataModelsETag(getOpenAIGroupIDFromContext(c), message)
 		return clientConn.Write(writeCtx, coderws.MessageText, message)
 	}

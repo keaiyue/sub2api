@@ -133,9 +133,13 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 	}
 
 	if account.Platform == PlatformGrok {
+		forwardBody := body
+		if injected, ok := injectGroupPromptOpenAIChatFromContext(c, forwardBody); ok {
+			forwardBody = injected
+		}
 		if account.IsGrokOAuth() {
 			if eligible, reason := grokChatResponsesBridgeEligibility(body); eligible {
-				return s.forwardGrokChatCompletionsViaResponses(ctx, c, account, body, promptCacheKey, defaultMappedModel)
+				return s.forwardGrokChatCompletionsViaResponses(ctx, c, account, forwardBody, promptCacheKey, defaultMappedModel)
 			} else {
 				logger.L().Debug("grok chat_completions: using raw fallback",
 					zap.Int64("account_id", account.ID),
@@ -143,7 +147,7 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 				)
 			}
 		}
-		return s.forwardAsRawChatCompletions(ctx, c, account, body, defaultMappedModel)
+		return s.forwardAsRawChatCompletions(ctx, c, account, forwardBody, defaultMappedModel)
 	}
 
 	// Cursor compatibility: some clients send a Responses-shaped body to the
@@ -167,20 +171,28 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 	}
 	switch s.resolveUpstreamProtocolFor(ctx, account, inbound, routingModel) {
 	case APIProtocolAnthropic:
+		forwardBody := body
+		if injected, ok := injectGroupPromptOpenAIChatFromContext(c, forwardBody); ok {
+			forwardBody = injected
+		}
 		if convertResponsesShape {
-			return s.forwardResponsesViaNativeAnthropic(ctx, c, account, body, "")
+			return s.forwardResponsesViaNativeAnthropic(ctx, c, account, forwardBody, "")
 		}
 		// CC 入站经 CC→Responses→Anthropic 转换链直通供应商原生 Anthropic 端点。
-		return s.forwardChatCompletionsViaNativeAnthropic(ctx, c, account, body, defaultMappedModel)
+		return s.forwardChatCompletionsViaNativeAnthropic(ctx, c, account, forwardBody, defaultMappedModel)
 	case APIProtocolChatCompletions:
+		forwardBody := body
+		if injected, ok := injectGroupPromptOpenAIChatFromContext(c, forwardBody); ok {
+			forwardBody = injected
+		}
 		if convertResponsesShape {
-			chatBody, err := s.convertResponsesShapedChatBody(body)
+			chatBody, err := s.convertResponsesShapedChatBody(forwardBody)
 			if err != nil {
 				return nil, err
 			}
 			return s.forwardAsRawChatCompletions(ctx, c, account, chatBody, defaultMappedModel)
 		}
-		return s.forwardAsRawChatCompletions(ctx, c, account, body, defaultMappedModel)
+		return s.forwardAsRawChatCompletions(ctx, c, account, forwardBody, defaultMappedModel)
 	}
 	// 上游为 Responses（含 adaptive 下 Responses 形状入站且供应商有原生
 	// Responses 端点）：走下方 Chat Completions ↔ Responses 转换链。
@@ -332,6 +344,12 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 			return nil, fmt.Errorf("remarshal after codex transform: %w", err)
 		}
 	}
+	// Inject after Codex OAuth transform (preserving defaultCodexSynthInstructions
+	// on empty Cursor isResponsesShape requests) and without mutating body so
+	// self-recursive retries never double-inject.
+	if injected, ok := injectGroupPromptOpenAIResponsesFromContext(c, responsesBody); ok {
+		responsesBody = injected
+	}
 	// Codex transforms may normalize the model after the initial mapping pass;
 	// record the final slug immediately before policy/auth/upstream dispatch.
 	SetOpsUpstreamModel(c, upstreamModel)
@@ -436,7 +454,11 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 				zap.Int("upstream_status", resp.StatusCode),
 				zap.String("upstream_message", upstreamMsg),
 			)
-			return s.forwardAsRawChatCompletionsWithStartTime(ctx, c, account, body, defaultMappedModel, startTime)
+			fallbackBody := body
+			if injected, ok := injectGroupPromptOpenAIChatFromContext(c, fallbackBody); ok {
+				fallbackBody = injected
+			}
+			return s.forwardAsRawChatCompletionsWithStartTime(ctx, c, account, fallbackBody, defaultMappedModel, startTime)
 		}
 		responsesMode, _ := account.Extra[openai_compat.ExtraKeyResponsesMode].(string)
 		if account.IsOpenAIApiKey() &&
@@ -453,7 +475,11 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 				zap.Int64("account_id", account.ID),
 				zap.Int("upstream_status", resp.StatusCode),
 			)
-			return s.forwardAsRawChatCompletionsWithStartTime(ctx, c, account, body, defaultMappedModel, startTime)
+			fallbackBody := body
+			if injected, ok := injectGroupPromptOpenAIChatFromContext(c, fallbackBody); ok {
+				fallbackBody = injected
+			}
+			return s.forwardAsRawChatCompletionsWithStartTime(ctx, c, account, fallbackBody, defaultMappedModel, startTime)
 		}
 		if foErr := s.failoverOpenAIUpstreamHTTPError(ctx, c, account, resp, respBody, upstreamMsg, upstreamModel); foErr != nil {
 			return nil, foErr

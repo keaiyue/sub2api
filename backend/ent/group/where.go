@@ -355,6 +355,21 @@ func ProfitSafetyBuffer(v float64) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldProfitSafetyBuffer, v))
 }
 
+// PromptInjectionEnabled applies equality check predicate on the "prompt_injection_enabled" field. It's identical to PromptInjectionEnabledEQ.
+func PromptInjectionEnabled(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionEnabled, v))
+}
+
+// PromptInjectionMode applies equality check predicate on the "prompt_injection_mode" field. It's identical to PromptInjectionModeEQ.
+func PromptInjectionMode(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionContent applies equality check predicate on the "prompt_injection_content" field. It's identical to PromptInjectionContentEQ.
+func PromptInjectionContent(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionContent, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldCreatedAt, v))
@@ -2678,6 +2693,146 @@ func ProfitSafetyBufferLT(v float64) predicate.Group {
 // ProfitSafetyBufferLTE applies the LTE predicate on the "profit_safety_buffer" field.
 func ProfitSafetyBufferLTE(v float64) predicate.Group {
 	return predicate.Group(sql.FieldLTE(FieldProfitSafetyBuffer, v))
+}
+
+// PromptInjectionEnabledEQ applies the EQ predicate on the "prompt_injection_enabled" field.
+func PromptInjectionEnabledEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionEnabled, v))
+}
+
+// PromptInjectionEnabledNEQ applies the NEQ predicate on the "prompt_injection_enabled" field.
+func PromptInjectionEnabledNEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldPromptInjectionEnabled, v))
+}
+
+// PromptInjectionModeEQ applies the EQ predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeNEQ applies the NEQ predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeNEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeIn applies the In predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldPromptInjectionMode, vs...))
+}
+
+// PromptInjectionModeNotIn applies the NotIn predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeNotIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldPromptInjectionMode, vs...))
+}
+
+// PromptInjectionModeGT applies the GT predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeGT(v string) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeGTE applies the GTE predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeGTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeLT applies the LT predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeLT(v string) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeLTE applies the LTE predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeLTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeContains applies the Contains predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeContains(v string) predicate.Group {
+	return predicate.Group(sql.FieldContains(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeHasPrefix applies the HasPrefix predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeHasPrefix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasPrefix(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeHasSuffix applies the HasSuffix predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeHasSuffix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasSuffix(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeEqualFold applies the EqualFold predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeEqualFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldEqualFold(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionModeContainsFold applies the ContainsFold predicate on the "prompt_injection_mode" field.
+func PromptInjectionModeContainsFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldContainsFold(FieldPromptInjectionMode, v))
+}
+
+// PromptInjectionContentEQ applies the EQ predicate on the "prompt_injection_content" field.
+func PromptInjectionContentEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentNEQ applies the NEQ predicate on the "prompt_injection_content" field.
+func PromptInjectionContentNEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentIn applies the In predicate on the "prompt_injection_content" field.
+func PromptInjectionContentIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldPromptInjectionContent, vs...))
+}
+
+// PromptInjectionContentNotIn applies the NotIn predicate on the "prompt_injection_content" field.
+func PromptInjectionContentNotIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldPromptInjectionContent, vs...))
+}
+
+// PromptInjectionContentGT applies the GT predicate on the "prompt_injection_content" field.
+func PromptInjectionContentGT(v string) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentGTE applies the GTE predicate on the "prompt_injection_content" field.
+func PromptInjectionContentGTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentLT applies the LT predicate on the "prompt_injection_content" field.
+func PromptInjectionContentLT(v string) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentLTE applies the LTE predicate on the "prompt_injection_content" field.
+func PromptInjectionContentLTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentContains applies the Contains predicate on the "prompt_injection_content" field.
+func PromptInjectionContentContains(v string) predicate.Group {
+	return predicate.Group(sql.FieldContains(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentHasPrefix applies the HasPrefix predicate on the "prompt_injection_content" field.
+func PromptInjectionContentHasPrefix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasPrefix(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentHasSuffix applies the HasSuffix predicate on the "prompt_injection_content" field.
+func PromptInjectionContentHasSuffix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasSuffix(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentEqualFold applies the EqualFold predicate on the "prompt_injection_content" field.
+func PromptInjectionContentEqualFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldEqualFold(FieldPromptInjectionContent, v))
+}
+
+// PromptInjectionContentContainsFold applies the ContainsFold predicate on the "prompt_injection_content" field.
+func PromptInjectionContentContainsFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldContainsFold(FieldPromptInjectionContent, v))
 }
 
 // HasAPIKeys applies the HasEdge predicate on the "api_keys" edge.

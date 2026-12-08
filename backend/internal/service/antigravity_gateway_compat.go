@@ -65,8 +65,13 @@ func (s *AntigravityGatewayService) ForwardAsChatCompletions(
 		return nil, err
 	}
 
+	injectedBody := body
+	if next, ok := injectGroupPromptOpenAIChatFromContext(c, injectedBody); ok {
+		injectedBody = next
+	}
+
 	var request apicompat.ChatCompletionsRequest
-	if json.Unmarshal(body, &request) != nil {
+	if json.Unmarshal(injectedBody, &request) != nil {
 		return nil, s.writeAntigravityCompatError(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
 	}
 	if strings.TrimSpace(request.Model) == "" {
@@ -112,8 +117,15 @@ func (s *AntigravityGatewayService) ForwardAsResponses(
 		return nil, err
 	}
 
+	injectedBody := body
+	if !isOpenAIResponsesCompactPath(c) {
+		if next, ok := injectGroupPromptOpenAIResponsesFromContext(c, injectedBody); ok {
+			injectedBody = next
+		}
+	}
+
 	var request apicompat.ResponsesRequest
-	if json.Unmarshal(body, &request) != nil {
+	if json.Unmarshal(injectedBody, &request) != nil {
 		return nil, s.writeAntigravityCompatError(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
 	}
 	if strings.TrimSpace(request.Model) == "" {
